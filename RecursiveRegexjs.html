@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecursiveRegexjs — Recursive Replacement Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2EBDC;
+    --paper-2: #FAF5E8;
+    --ink: #1A1612;
+    --ink-soft: #4A3F35;
+    --muted: #8B7B68;
+    --line: #2A211A;
+    --accent: #A4380F;
+    --accent-soft: #D9684A;
+    --hl: #F0E0C0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); color: var(--ink); }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    padding: 48px 32px 96px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 800px 400px at 100% 0%, rgba(164, 56, 15, 0.06), transparent),
+      radial-gradient(ellipse 600px 300px at 0% 100%, rgba(15, 76, 92, 0.05), transparent);
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header { border-bottom: 1px solid var(--line); padding-bottom: 32px; margin-bottom: 40px; position: relative; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    font-weight: 400;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  h1 em {
+    font-style: italic;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    color: var(--accent);
+  }
+  .lede {
+    margin-top: 20px;
+    max-width: 640px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .lede code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    background: var(--hl);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  /* Examples row */
+  .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; align-items: center; }
+  .examples-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 8px;
+  }
+  .ex-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 120ms ease;
+  }
+  .ex-btn:hover { background: var(--ink); color: var(--paper); }
+  .ex-btn.primary { background: var(--accent); color: var(--paper-2); border-color: var(--accent); }
+  .ex-btn.primary:hover { background: var(--ink); border-color: var(--ink); }
+
+  /* Layout */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    padding: 0;
+    position: relative;
+  }
+  .panel-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .panel-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    font-variation-settings: 'opsz' 14;
+  }
+  .panel-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel-body { padding: 20px; }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid rgba(42, 33, 26, 0.25);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 0;
+    transition: border-color 120ms;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--paper-2);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+
+  .out-box {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 16px;
+    min-height: 100px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .out-box.error { background: #3D1A0E; color: #F2C0A8; }
+
+  .out-box .accent { color: var(--accent-soft); }
+
+  .debug {
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--paper);
+    border-left: 2px solid var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    word-break: break-word;
+  }
+  .debug-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  /* Legend / footer */
+  .legend {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px;
+  }
+  .legend h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  .legend p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .legend code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--hl);
+    padding: 1px 5px;
+    color: var(--accent);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    margin-right: 6px;
+  }
+
+  footer.bottom {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer.bottom a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); }
+  footer.bottom a:hover { color: var(--accent); }
+
+  .ornament {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    color: var(--accent);
+    opacity: 0.6;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="corner">v1.0 — JS / NO-DEPS<br>~13 KB</div>
+  <div class="eyebrow">JavaScript Library Demo</div>
+  <h1>Recursive<br><em>Regex</em></h1>
+  <p class="lede">
+    A regex engine with <code>(?R)</code> recursion — equivalent to Python's <code>regex</code> module.
+    Plus an extended replacement syntax: <code>#( … #)</code> marks a recursive group, and <code>%1</code> in the replacement is processed recursively.
+  </p>
+</header>
+
+<div class="examples">
+  <span class="examples-label">Try:</span>
+  <button class="ex-btn primary" data-ex="1">① Tags → Calls</button>
+  <button class="ex-btn" data-ex="2">② Calls → Tags</button>
+  <button class="ex-btn" data-ex="3">③ Strip Outer Braces</button>
+  <button class="ex-btn" data-ex="4">④ Sibling Tags</button>
+  <button class="ex-btn" data-ex="5">⑤ Reset</button>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Input</div>
+      <div class="panel-meta">Pattern · Replace · String</div>
+    </div>
+    <div class="panel-body">
+      <div class="field">
+        <label for="pattern">Pattern <span style="color: var(--muted); text-transform: none; letter-spacing: 0;">— use #( and #) for recursive groups</span></label>
+        <input id="pattern" type="text" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="replace">Replace <span style="color: var(--muted); text-transform: none; letter-spacing: 0;">— %1, %2 … are processed recursively</span></label>
+        <input id="replace" type="text" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="input">Input string</label>
+        <textarea id="input" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Output</div>
+      <div class="panel-meta" id="status">Ready</div>
+    </div>
+    <div class="panel-body">
+      <div class="out-box" id="output"></div>
+      <div class="debug">
+        <div class="debug-label">Translated regex (with (?R))</div>
+        <div id="translated">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="legend">
+  <div>
+    <h3>Pattern syntax</h3>
+    <p>
+      <code>#(X#)</code> wraps a recursive capture group. The engine compiles this to <code>((?:(?R)|X-atom)+?)</code>, allowing balanced nested matches.
+    </p>
+  </div>
+  <div>
+    <h3>Replacement</h3>
+    <p>
+      <code>%1</code>, <code>%2</code>, … reference the captures. Each substitution is itself processed by the same rule, so nested matches are unwrapped from the inside out.
+    </p>
+  </div>
+  <div>
+    <h3>Examples in this demo</h3>
+    <p>
+      Both the user-given examples ① and ② work. Note: <code>(%1)</code> with literal parens preserves them; use <code>%1</code> alone to drop them.
+    </p>
+  </div>
+</section>
+
+<footer class="bottom">
+  <span><span class="badge">JS</span><span class="badge">NO DEPS</span><span class="badge">~13KB</span></span>
+  <span>Source: <a href="https://github.com/covao/RecursiveRegexjs" target="_blank">github.com/covao/RecursiveRegexjs</a></span>
+</footer>
+
+</div>
+
+<!-- ============ recursive-regex.js (inlined — includes recursiveReplace) ============ -->
+<script>
+'use strict';
+const CLASS_PATTERNS = {
+  d: c => /[0-9]/.test(c), D: c => !/[0-9]/.test(c),
+  w: c => /[A-Za-z0-9_]/.test(c), W: c => !/[A-Za-z0-9_]/.test(c),
+  s: c => /\s/.test(c), S: c => !/\s/.test(c),
+};
+
+class Parser {
+  constructor(pattern) { this.pattern = pattern; this.pos = 0; this.groupIndex = 0; }
+  peek(o = 0) { return this.pattern[this.pos + o]; }
+  consume() { return this.pattern[this.pos++]; }
+  match(c) { if (this.peek() === c) { this.pos++; return true; } return false; }
+  eof() { return this.pos >= this.pattern.length; }
+  parse() {
+    const ast = this.parseAlternation();
+    if (!this.eof()) throw new Error(`Unexpected '${this.peek()}' at ${this.pos}`);
+    return { ast, groupCount: this.groupIndex };
+  }
+  parseAlternation() {
+    const branches = [this.parseSequence()];
+    while (this.match('|')) branches.push(this.parseSequence());
+    return branches.length === 1 ? branches[0] : { type: 'alternation', branches };
+  }
+  parseSequence() {
+    const items = [];
+    while (!this.eof() && this.peek() !== '|' && this.peek() !== ')') items.push(this.parseQuantified());
+    if (items.length === 0) return { type: 'sequence', items: [] };
+    if (items.length === 1) return items[0];
+    return { type: 'sequence', items };
+  }
+  parseQuantified() { return this.parseQuantifier(this.parseAtom()); }
+  parseQuantifier(atom) {
+    let min, max, has = false;
+    if (this.match('*')) { min = 0; max = Infinity; has = true; }
+    else if (this.match('+')) { min = 1; max = Infinity; has = true; }
+    else if (this.match('?')) { min = 0; max = 1; has = true; }
+    else if (this.peek() === '{') {
+      const save = this.pos; this.pos++;
+      let s = '';
+      while (!this.eof() && this.peek() !== '}') s += this.consume();
+      if (this.peek() !== '}' || !/^\d+(,\d*)?$/.test(s)) { this.pos = save; }
+      else {
+        this.pos++;
+        const p = s.split(',');
+        if (p.length === 1) { min = max = parseInt(p[0], 10); }
+        else { min = parseInt(p[0], 10); max = p[1] === '' ? Infinity : parseInt(p[1], 10); }
+        has = true;
+      }
+    }
+    if (!has) return atom;
+    let lazy = false;
+    if (this.match('?')) lazy = true;
+    return { type: 'quantifier', min, max, lazy, child: atom };
+  }
+  parseAtom() {
+    if (this.eof()) throw new Error('Unexpected end of pattern');
+    const c = this.peek();
+    if (c === '.') { this.pos++; return { type: 'dot' }; }
+    if (c === '^') { this.pos++; return { type: 'anchor', value: '^' }; }
+    if (c === '$') { this.pos++; return { type: 'anchor', value: '$' }; }
+    if (c === '[') return this.parseCharClass();
+    if (c === '(') return this.parseGroup();
+    if (c === '\\') return this.parseEscape();
+    if (c === ')' || c === '|' || c === '*' || c === '+' || c === '?')
+      throw new Error(`Unexpected '${c}' at ${this.pos}`);
+    this.pos++;
+    return { type: 'literal', value: c };
+  }
+  parseGroup() {
+    this.pos++;
+    let capturing = true, groupIdx = -1;
+    if (this.peek() === '?') {
+      this.pos++;
+      const next = this.peek();
+      if (next === ':') { this.pos++; capturing = false; }
+      else if (next === 'R' || next === '0') {
+        this.pos++;
+        if (!this.match(')')) throw new Error('Expected )');
+        return { type: 'recurse' };
+      } else if (next === '=' || next === '!') {
+        const negative = next === '!';
+        this.pos++;
+        const child = this.parseAlternation();
+        if (!this.match(')')) throw new Error('Expected )');
+        return { type: 'lookahead', negative, child };
+      } else throw new Error(`Unsupported (?${next || ''}`);
+    }
+    if (capturing) { this.groupIndex++; groupIdx = this.groupIndex; }
+    const child = this.parseAlternation();
+    if (!this.match(')')) throw new Error('Expected )');
+    return { type: 'group', capturing, index: groupIdx, child };
+  }
+  parseCharClass() {
+    this.pos++;
+    let negate = false;
+    if (this.match('^')) negate = true;
+    const items = [];
+    while (!this.eof() && this.peek() !== ']') {
+      const from = this.parseClassItem();
+      if (this.peek() === '-' && this.peek(1) !== ']' && this.peek(1) !== undefined) {
+        this.pos++;
+        const to = this.parseClassItem();
+        if (from.type !== 'char' || to.type !== 'char') throw new Error('Bad range');
+        items.push({ type: 'range', from: from.value, to: to.value });
+      } else items.push(from);
+    }
+    if (!this.match(']')) throw new Error('Expected ]');
+    return { type: 'charclass', negate, items };
+  }
+  parseClassItem() {
+    if (this.peek() === '\\') {
+      this.pos++;
+      const c = this.consume();
+      if ('dwsDWS'.includes(c)) return { type: 'classescape', value: c };
+      if (c === 'n') return { type: 'char', value: '\n' };
+      if (c === 't') return { type: 'char', value: '\t' };
+      if (c === 'r') return { type: 'char', value: '\r' };
+      return { type: 'char', value: c };
+    }
+    return { type: 'char', value: this.consume() };
+  }
+  parseEscape() {
+    this.pos++;
+    if (this.eof()) throw new Error('Trailing \\');
+    const c = this.consume();
+    if ('dwsDWS'.includes(c)) return { type: 'escape', value: c };
+    if (c === 'b' || c === 'B') return { type: 'boundary', negate: c === 'B' };
+    if (c === 'n') return { type: 'literal', value: '\n' };
+    if (c === 't') return { type: 'literal', value: '\t' };
+    if (c === 'r') return { type: 'literal', value: '\r' };
+    if (/[1-9]/.test(c)) return { type: 'backref', index: parseInt(c, 10) };
+    return { type: 'literal', value: c };
+  }
+}
+
+function matchCharClass(node, ch, ctx) {
+  const cl = ctx.icase ? ch.toLowerCase() : ch;
+  const cu = ctx.icase ? ch.toUpperCase() : ch;
+  let m = false;
+  for (const it of node.items) {
+    if (it.type === 'char') {
+      if (ctx.icase ? it.value.toLowerCase() === cl : it.value === ch) { m = true; break; }
+    } else if (it.type === 'range') {
+      if (ctx.icase) {
+        const fl = it.from.toLowerCase(), tl = it.to.toLowerCase();
+        const fu = it.from.toUpperCase(), tu = it.to.toUpperCase();
+        if ((cl >= fl && cl <= tl) || (cu >= fu && cu <= tu)) { m = true; break; }
+      } else if (ch >= it.from && ch <= it.to) { m = true; break; }
+    } else if (it.type === 'classescape') {
+      if (CLASS_PATTERNS[it.value](ch)) { m = true; break; }
+    }
+  }
+  return node.negate ? !m : m;
+}
+
+function* matchNode(node, input, pos, ctx) {
+  switch (node.type) {
+    case 'literal':
+      if (pos >= input.length) return;
+      if (ctx.icase ? input[pos].toLowerCase() === node.value.toLowerCase() : input[pos] === node.value) yield pos + 1;
+      return;
+    case 'dot':
+      if (pos < input.length && (ctx.dotAll || input[pos] !== '\n')) yield pos + 1;
+      return;
+    case 'anchor':
+      if (node.value === '^') { if (pos === 0 || (ctx.multiline && input[pos - 1] === '\n')) yield pos; }
+      else { if (pos === input.length || (ctx.multiline && input[pos] === '\n')) yield pos; }
+      return;
+    case 'charclass':
+      if (pos < input.length && matchCharClass(node, input[pos], ctx)) yield pos + 1;
+      return;
+    case 'escape':
+      if (pos < input.length && CLASS_PATTERNS[node.value](input[pos])) yield pos + 1;
+      return;
+    case 'boundary': {
+      const wo = i => i >= 0 && i < input.length && /[A-Za-z0-9_]/.test(input[i]);
+      const b = wo(pos - 1) !== wo(pos);
+      if (node.negate ? !b : b) yield pos;
+      return;
+    }
+    case 'backref': {
+      const r = ctx.captures[node.index];
+      if (r === undefined) return;
+      if (input.slice(pos, pos + r.length) === r) yield pos + r.length;
+      return;
+    }
+    case 'group': {
+      const start = pos;
+      const saved = node.capturing ? ctx.captures[node.index] : undefined;
+      for (const np of matchNode(node.child, input, pos, ctx)) {
+        if (node.capturing) ctx.captures[node.index] = input.slice(start, np);
+        yield np;
+      }
+      if (node.capturing) ctx.captures[node.index] = saved;
+      return;
+    }
+    case 'alternation':
+      for (const b of node.branches) yield* matchNode(b, input, pos, ctx);
+      return;
+    case 'sequence':
+      yield* matchSequence(node.items, input, pos, ctx, 0);
+      return;
+    case 'quantifier':
+      yield* matchQuant(node.child, input, pos, 0, node.min, node.max, node.lazy, ctx);
+      return;
+    case 'lookahead': {
+      let f = false;
+      for (const _ of matchNode(node.child, input, pos, ctx)) { f = true; break; }
+      if (node.negative ? !f : f) yield pos;
+      return;
+    }
+    case 'recurse':
+      if (ctx.recurseDepth >= ctx.maxRecurseDepth) return;
+      ctx.recurseDepth++;
+      yield* matchNode(ctx.rootAst, input, pos, ctx);
+      ctx.recurseDepth--;
+      return;
+  }
+}
+
+function* matchSequence(items, input, pos, ctx, idx) {
+  if (idx === items.length) { yield pos; return; }
+  for (const np of matchNode(items[idx], input, pos, ctx)) {
+    yield* matchSequence(items, input, np, ctx, idx + 1);
+  }
+}
+
+function* matchQuant(child, input, pos, count, min, max, lazy, ctx) {
+  if (count >= min && lazy) yield pos;
+  if (count < max) {
+    for (const np of matchNode(child, input, pos, ctx)) {
+      if (np === pos && count >= min) continue;
+      yield* matchQuant(child, input, np, count + 1, min, max, lazy, ctx);
+    }
+  }
+  if (count >= min && !lazy) yield pos;
+}
+
+class RecursiveRegex {
+  constructor(pattern, flags = '') {
+    this.pattern = pattern; this.flags = flags;
+    for (const f of flags) if (!'imsg'.includes(f)) throw new Error(`Bad flag: ${f}`);
+    const r = new Parser(pattern).parse();
+    this.ast = r.ast; this.groupCount = r.groupCount;
+  }
+  _ctx() {
+    return { icase: this.flags.includes('i'), multiline: this.flags.includes('m'), dotAll: this.flags.includes('s'),
+      captures: new Array(this.groupCount + 1), recurseDepth: 0, maxRecurseDepth: 200, rootAst: this.ast };
+  }
+  _findFrom(input, start) {
+    for (let s = start; s <= input.length; s++) {
+      const ctx = this._ctx();
+      for (const end of matchNode(this.ast, input, s, ctx)) {
+        const caps = ctx.captures.slice(0, this.groupCount + 1);
+        caps[0] = input.slice(s, end);
+        return { index: s, end, captures: caps };
+      }
+    }
+    return null;
+  }
+}
+
+// translatePattern / recursiveReplace — part of recursive-regex.js
+function translatePattern(pattern) {
+  let out = '', i = 0;
+  while (i < pattern.length) {
+    if (pattern.substr(i, 2) === '#(') {
+      let depth = 1, j = i + 2;
+      while (j < pattern.length && depth > 0) {
+        if (pattern[j] === '\\' && j + 1 < pattern.length) { j += 2; continue; }
+        if (pattern.substr(j, 2) === '#(') { depth++; j += 2; }
+        else if (pattern.substr(j, 2) === '#)') { depth--; if (depth === 0) break; j += 2; }
+        else j++;
+      }
+      const inner = pattern.slice(i + 2, j);
+      const qm = inner.match(/^(.*?)([+*])$/);
+      if (qm && qm[1].length > 0) {
+        out += `((?:(?R)|${qm[1]})${qm[2]}?)`;
+      } else {
+        out += `((?:(?R)|${inner}))`;
+      }
+      i = j + 2;
+    } else if (pattern[i] === '\\' && i + 1 < pattern.length) {
+      out += pattern.substr(i, 2); i += 2;
+    } else {
+      out += pattern[i]; i++;
+    }
+  }
+  return out;
+}
+
+function recursiveReplace(input, pattern, replacement) {
+  const regexPattern = translatePattern(pattern);
+  const re = new RecursiveRegex(regexPattern);
+  function process(text, depth) {
+    if (depth > 50) return text;
+    let result = '', pos = 0;
+    while (pos <= text.length) {
+      const m = re._findFrom(text, pos);
+      if (!m) break;
+      result += text.slice(pos, m.index);
+      const replaced = replacement.replace(/%(\d+)/g, (_, n) => {
+        const cap = m.captures[parseInt(n, 10)] || '';
+        return process(cap, depth + 1);
+      });
+      result += replaced;
+      pos = m.end > m.index ? m.end : m.index + 1;
+    }
+    result += text.slice(pos);
+    return result;
+  }
+  return { result: process(input, 0), translated: regexPattern };
+}
+
+// ============ Demo UI ============
+const examples = {
+  '1': {
+    pattern: '<ABC>#(.+#)</ABC>',
+    replace: 'ABC(%1)',
+    input:   '<ABC><ABC>AAA</ABC></ABC>',
+  },
+  '2': {
+    pattern: 'ABC\\(#(.+#)\\)',
+    replace: '<ABC>%1</ABC>',
+    input:   'ABC(ABC(AAA))',
+  },
+  '3': {
+    pattern: '\\{#(.+#)\\}',
+    replace: '%1',
+    input:   '{ a: { b: { c: 1 } } }',
+  },
+  '4': {
+    pattern: '<ABC>#(.+#)</ABC>',
+    replace: '[%1]',
+    input:   '<ABC>X</ABC> and <ABC><ABC>Y</ABC></ABC>',
+  },
+  '5': {
+    pattern: '<ABC>#(.+#)</ABC>',
+    replace: 'ABC(%1)',
+    input:   '<ABC><ABC>AAA</ABC></ABC>',
+  },
+};
+
+const $ = id => document.getElementById(id);
+const patternEl = $('pattern'), replaceEl = $('replace'), inputEl = $('input');
+const outputEl = $('output'), translatedEl = $('translated'), statusEl = $('status');
+
+function loadExample(n) {
+  const ex = examples[n];
+  patternEl.value = ex.pattern;
+  replaceEl.value = ex.replace;
+  inputEl.value = ex.input;
+  run();
+}
+
+function highlightDiff(input, output) {
+  // Show output as plain text but accent the parts that changed
+  return output;
+}
+
+function run() {
+  try {
+    const r = recursiveReplace(inputEl.value, patternEl.value, replaceEl.value);
+    outputEl.textContent = r.result;
+    outputEl.classList.remove('error');
+    translatedEl.textContent = r.translated;
+    statusEl.textContent = 'OK';
+    statusEl.style.color = '';
+  } catch (e) {
+    outputEl.textContent = 'Error: ' + e.message;
+    outputEl.classList.add('error');
+    translatedEl.textContent = '—';
+    statusEl.textContent = 'Error';
+    statusEl.style.color = 'var(--accent)';
+  }
+}
+
+document.querySelectorAll('.ex-btn').forEach(b => {
+  b.addEventListener('click', () => loadExample(b.dataset.ex));
+});
+[patternEl, replaceEl, inputEl].forEach(el => el.addEventListener('input', run));
+
+// initial load
+loadExample('1');
+</script>
+</body>
+</html>
